@@ -6,16 +6,24 @@ datasource db {
 generator client {
   provider = "prisma-client-js"
 }
+
 model User {
   id           Int       @id @default(autoincrement())
   name         String
   email        String    @unique
-  passwordHash String
-  role         String    @default("CUSTOMER")
+  role         String    @default("CUSTOMER") // CUSTOMER, ADMIN, OWNER
   createdAt    DateTime  @default(now())
   orders       Order[]
   tickets      Ticket[]
   logs         AdminLog[]
+}
+
+model VerificationCode {
+  id        Int      @id @default(autoincrement())
+  email     String
+  code      String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
 }
 
 model Category {
@@ -30,7 +38,8 @@ model Product {
   name        String
   description String
   price       Float
-  stock       Int       @default(0)
+  rarity      String    @default("Lendária")
+  stock       Int       @default(10)
   image       String
   categoryId  Int
   category    Category  @relation(fields: [categoryId], references: [id])
@@ -60,30 +69,13 @@ model OrderItem {
   price     Float
 }
 
-model Coupon {
-  id         Int      @id @default(autoincrement())
-  code       String   @unique
-  discount   Float
-  active     Boolean  @default(true)
-}
-
 model Ticket {
   id        Int       @id @default(autoincrement())
   userId    Int
   user      User      @relation(fields: [userId], references: [id])
   subject   String
   status    String    @default("OPEN")
-  messages  Message[]
   createdAt DateTime  @default(now())
-}
-
-model Message {
-  id        Int      @id @default(autoincrement())
-  ticketId  Int
-  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
-  senderId  Int
-  message   String
-  createdAt DateTime @default(now())
 }
 
 model AdminLog {
