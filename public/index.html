@@ -1,1 +1,33 @@
-
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark" x-data="storeApp">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BloxStore Pro | Loja Oficial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="/js/app.js"></script>
+</head>
+<body class="bg-[#0b0f19] text-gray-100 font-sans">
+    <header class="bg-[#111827] border-b border-gray-800 p-4 flex justify-between items-center">
+        <h1 class="text-xl font-bold text-amber-500">BLOX STORE</h1>
+        <a href="/dashboard.html" class="bg-amber-500 text-black px-4 py-2 rounded font-bold">Minha Conta</a>
+    </header>
+    <main class="max-w-7xl mx-auto p-6">
+        <h2 class="text-3xl font-extrabold mb-6">Catálogo de Frutas e Contas</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <template x-for="product in products" :key="product.id">
+                <div class="bg-[#111827] border border-gray-800 p-4 rounded-xl">
+                    <h3 class="font-bold text-lg" x-text="product.name"></h3>
+                    <p class="text-gray-400 text-sm mt-2" x-text="product.description"></p>
+                    <div class="mt-4 flex justify-between items-center">
+                        <span class="text-amber-500 font-bold" x-text="'R$ ' + product.price.toFixed(2)"></span>
+                        <button @click="addToCart(product)" class="bg-amber-500 hover:bg-amber-600 text-black px-3 py-1.5 rounded font-bold text-sm">Comprar</button>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </main>
+</body>
+</html>
