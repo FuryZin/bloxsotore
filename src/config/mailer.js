@@ -1,45 +1,51 @@
 const nodemailer = require('nodemailer');
 
+// Configuração direta para envio via Gmail
 const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST || 'smtp.ethereal.email',
-  port: process.env.SMTP_PORT || 587,
-  secure: false,
+  service: 'gmail',
   auth: {
-    user: process.env.SMTP_USER || '',
-    pass: process.env.SMTP_PASS || '',
+    user: process.env.EMAIL_USER, // Seu e-mail Gmail
+    pass: process.env.EMAIL_PASS, // A senha de 16 dígitos do Google
   },
 });
 
 async function sendVerificationCode(email, code) {
-  console.log(`\n========================================`);
-  console.log(`🔑 CÓDIGO DE ACESSO PARA [${email}]: ${code}`);
-  console.log(`========================================\n`);
-
-  if (!process.env.SMTP_USER) {
-    return true; // Se não houver SMTP configurado no Railway, o código acima já saiu nos Logs!
-  }
-
   const mailOptions = {
-    from: `"BloxStore Pro" <${process.env.SMTP_USER}>`,
+    from: `"BloxStore Pro" <${process.env.EMAIL_USER}>`,
     to: email,
-    subject: `Seu código de acesso: ${code}`,
+    subject: `${code} é o seu código de acesso à BloxStore`,
     html: `
-      <div style="background-color: #0b0f19; color: #ffffff; padding: 30px; font-family: sans-serif; border-radius: 10px;">
-        <h2 style="color: #f59e0b; margin-top: 0;">BloxStore Pro</h2>
-        <p style="font-size: 16px;">Você solicitou acesso à sua conta. Use o código abaixo:</p>
-        <div style="background-color: #111827; padding: 15px; border-radius: 8px; font-size: 28px; font-weight: bold; letter-spacing: 5px; color: #f59e0b; text-align: center; margin: 20px 0;">
-          ${code}
+      <div style="background-color: #080c16; color: #ffffff; padding: 40px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; border-radius: 16px; max-width: 500px; margin: 0 auto; border: 1px solid #1f2937;">
+        <div style="text-align: center; margin-bottom: 24px;">
+          <h1 style="color: #f59e0b; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 1px;">BLOXSTORE PRO</h1>
+          <p style="color: #9ca3af; font-size: 14px; margin-top: 4px;">Autenticação de Segurança</p>
         </div>
-        <p style="color: #9ca3af; font-size: 12px;">Válido por 10 minutos. Se você não solicitou este e-mail, desconsidere.</p>
+
+        <p style="font-size: 15px; color: #e5e7eb; line-height: 1.5;">Olá,</p>
+        <p style="font-size: 15px; color: #9ca3af; line-height: 1.5;">Recebemos uma solicitação de login para a sua conta. Utilize o código de verificação abaixo:</p>
+
+        <div style="background-color: #0f172a; border: 2px dashed #f59e0b; border-radius: 12px; padding: 20px; text-align: center; margin: 28px 0;">
+          <span style="font-size: 36px; font-weight: 900; letter-spacing: 8px; color: #f59e0b; font-family: monospace;">${code}</span>
+        </div>
+
+        <p style="color: #9ca3af; font-size: 13px; line-height: 1.4;">
+          ⏳ <strong>Este código expira em 10 minutos.</strong><br>
+          Se você não solicitou este código, ignore este e-mail com segurança. Ninguém da equipe da BloxStore solicitará seu código.
+        </p>
+
+        <div style="border-top: 1px solid #1f2937; margin-top: 30px; padding-top: 20px; text-align: center;">
+          <p style="color: #6b7280; font-size: 11px; margin: 0;">&copy; 2026 BloxStore Pro - Loja de Blox Fruits</p>
+        </div>
       </div>
     `,
   };
 
   try {
-    await transporter.sendMail(mailOptions);
+    const info = await transporter.sendMail(mailOptions);
+    console.log(`📧 E-mail entregue com sucesso para [${email}]! ID: ${info.messageId}`);
     return true;
   } catch (err) {
-    console.error('Erro ao enviar e-mail:', err);
+    console.error('❌ Erro crítico ao enviar e-mail:', err);
     return false;
   }
 }
