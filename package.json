@@ -4,6 +4,7 @@
   "description": "Loja Profissional de Blox Fruits",
   "main": "src/server.js",
   "scripts": {
+    "build": "npx prisma generate",
     "start": "npx prisma db push && node src/server.js",
     "dev": "nodemon src/server.js"
   },
