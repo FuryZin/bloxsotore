@@ -14,12 +14,20 @@ const ticketRoutes = require('./routes/tickets');
 
 const app = express();
 
+// CORREÇÃO CRUCIAL PARA O RAILWAY / PROXY:
+app.set('trust proxy', 1);
+
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(cors());
 app.use(express.json());
 
-const limiter = windowMs = 15 * 60 * 1000;
-app.use('/api/', rateLimit({ windowMs: 15 * 60 * 1000, max: 100 }));
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100
+});
+app.use('/api/', limiter);
+
+// ... (o restante do seu server.js continua igual)
 
 app.use(express.static(path.join(__dirname, '../public')));
 
